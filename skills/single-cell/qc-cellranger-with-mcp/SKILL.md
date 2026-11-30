@@ -4,18 +4,18 @@ description: Run ambient correction, filtering and doublet removal through an al
 license: MIT
 metadata:
   category: single-cell
-  version: 0.1.2
+  version: 0.1.3
   status: community
   tags: mcp, cellqc
-  tested-with: aiscientist-mcp-cellqc 0.0.5, common 0.0.4; image and default Docker CLI smoke; frozen CellQC 0.3.6 environment; strict cohort parity and website acceptance pending
+  tested-with: aiscientist-mcp-cellqc 0.0.5, common 0.0.4; image and default Docker CLI smoke; frozen CellQC 0.3.6 environment; 0.0.6 changes only the wording of the result (unit-tested upstream; image tool list checked); strict cohort parity and website acceptance pending
   compute: 'Service default: 16 CPUs, 80 GB, 8 hours; size the real cohort separately'
   requires-gpu: 'false'
   scheduler: optional
   requires-network: install
   requires-secrets: none
   mcp-server: cellqc
-  mcp-package-version: 0.0.5
-  image: "docker://ghcr.io/lijinbio/mcp-cellqc@sha256:d0f456eb4c76c848dc671dfc2e9bcae5221e5bfd5363b2acd8d3769749e3b500"
+  mcp-package-version: 0.0.6
+  image: "docker://ghcr.io/lijinbio/mcp-cellqc@sha256:26c7417c1a65b05b148ff5721e5b6a2748fae62af8585db0607278da8586a89a"
   cpus: "16"
   mem_gb: "80"
   time_limit: "02:00:00"
@@ -26,16 +26,17 @@ metadata:
 Use the registered `cellqc` service for raw 10x deliveries, retaining the current
 `qc-snrna-with-cellqc-standalone` workflow when that service is unavailable. Discover the real
 client tool names and schemas; do not assume an unregistered `mcp_` alias exists. This new
-community skill pins the upstream `cellqc-v0.0.5` release image; the released standalone skill keeps its own image.
+community skill pins the upstream `cellqc-v0.0.6` release image; the released standalone skill keeps its own image.
 
 The 0.0.3 validation image failed strict parity: its full three-sample run retained 34,274 cells
 in total, but human barcode membership and doublet/ambient diagnostics differed from the
 original environment. Version 0.0.4 restores all 508 original scientific package archives and
 isolates the MCP interpreter. Version 0.0.5 preserves that environment and fixes activation
 for the default Docker entry point. Its image/default-CLI smoke passed; the frozen-environment
-full-cohort comparison and the 0.0.5 website acceptance are still pending. Require recorded
-strict parity and website acceptance before cutover; successful task completion alone does
-not establish interchangeable results.
+full-cohort comparison and the website acceptance are still pending. Version 0.0.6 changes no
+counts: it describes a library whose ambient method failed as holding the uncorrected counts.
+Require recorded strict parity and website acceptance before cutover; successful task
+completion alone does not establish interchangeable results.
 
 ## Admit the correct inputs
 
@@ -67,6 +68,12 @@ mitochondrial genes, doublet calls, and removal ledger. BAM-dependent nuclear-fr
 must be labeled unavailable when no BAM was supplied. Species remain separate; do not merge
 incompatible gene spaces. A large removal fraction or ambient disagreement requires inspection,
 not silent suppression of the warning.
+
+When the applied ambient method fails for a library (`qc_status.csv`: step `ambient`, status
+`fallback`), CellQC keeps that library's uncorrected Cell Ranger counts. The result says so:
+`ambient.fallback` maps each such library to the reason, `ambient.requested` names the method
+asked for, `ambient.applied` is `none` when every library fell back, and `counts_layer` names the
+libraries that are not ambient-corrected. Report those libraries as uncorrected.
 
 For a multi-species result, iterate every entry in the `checkpoints` mapping and collect each
 entry's `checkpoint`; the singular `checkpoint_path` and `adata_qc.h5ad` represent only the

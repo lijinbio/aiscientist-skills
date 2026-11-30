@@ -6,6 +6,22 @@ All notable changes to this repository are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.12] - 2026-11-30
+
+### Changed
+
+- `literature/query-retigene-papers-with-aiscientist-mcp` 0.0.3 pins retigene-rag MCP 0.0.6
+  (`ghcr.io/lijinbio/mcp-retigene-rag@sha256:350dcd74c19d…`, lijinbio/aiscientist-mcp#14, #16, #18,
+  #19). `get_gene` takes an HGNC previous symbol or alias and checks the inheritance and phenotypes
+  about to be stated; a search about one gene returns the table's record of it beside the text and
+  ranks its passages first; each curated gene shows its RetiGene status. The curation always reads four
+  reworded dosage phrases, takes no Roman numeral, HSF, or FH in a paper on factor H as a gene, and files
+  a sentence under a neighbour's gene only when it names none. The recorded measurements refer to 0.0.1.
+- `single-cell/qc-cellranger-with-mcp` 0.1.3 pins CellQC MCP 0.0.6
+  (`ghcr.io/lijinbio/mcp-cellqc@sha256:26c7417c1a65…`, lijinbio/aiscientist-mcp#17). A library whose
+  ambient method failed is described as holding the uncorrected Cell Ranger counts (`ambient.fallback`,
+  `counts_layer`); no counts change.
+
 ## [0.2.11] - 2026-11-18
 
 ### Changed

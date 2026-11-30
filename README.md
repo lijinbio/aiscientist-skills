@@ -57,7 +57,7 @@ Scientific literature: recovering, verifying and assembling full-text paper corp
 
 | Skill | Status | Version | What it does |
 | --- | --- | --- | --- |
-| [`query-retigene-papers-with-aiscientist-mcp`](skills/literature/query-retigene-papers-with-aiscientist-mcp/) | ⚪ community | 0.0.2 | Answer a question about inherited retinal disease genes from RetiGene, by calling the retigene-rag MCP server of the aiscientist-mcp repository. |
+| [`query-retigene-papers-with-aiscientist-mcp`](skills/literature/query-retigene-papers-with-aiscientist-mcp/) | ⚪ community | 0.0.3 | Answer a question about inherited retinal disease genes from RetiGene, by calling the retigene-rag MCP server of the aiscientist-mcp repository. |
 | [`read-evidence-with-mcp`](skills/literature/read-evidence-with-mcp/) | ⚪ community | 0.1.2 | Search citations, retrieve local corpus passages, answer with PaperQA or curate grounded gene evidence through an already configured literature MCP service. |
 | [`read-whole-corpus-with-claude`](skills/literature/read-whole-corpus-with-claude/) | ⚪ community | 0.0.1 | Answer a question from a chunked full-text literature corpus completely, by having Claude Haiku read every passage (not the top-k of a search) and return the numbers of the sentences that bear on it, so every quote is verbatim. |
 | [`recover-paper-pdfs`](skills/literature/recover-paper-pdfs/) | ⚪ community | 1.0.0 | Recover and assemble a corpus of scientific paper PDFs from a list of PMIDs or DOIs through a ladder of legal sources (open-access APIs, PMC and Europe PMC, publisher open access, then the user's institutional access through the campus network, VPN or library discovery search), verifying every PDF and tracking each paper in a manifest. |
@@ -76,7 +76,7 @@ Single-cell and single-nucleus RNA-seq: QC, integration, annotation and downstre
 | [`crossvalidate-scgpt-vs-leiden`](skills/single-cell/crossvalidate-scgpt-vs-leiden/) | ⚪ community | 1.0.0 | Cross-validate scGPT per-cell cell-type predictions against the data's own structure. |
 | [`explore-atlas-expression-with-aiscientist-mcp`](skills/single-cell/explore-atlas-expression-with-aiscientist-mcp/) | ⚪ community | 0.0.2 | Answer a gene expression query such as "show LRAT across retinal cell types" on a large single-cell or single-nucleus atlas .h5ad with raw counts, by calling the atlas-expression-exploration MCP server from the aiscientist-mcp repository. |
 | [`prioritize-disease-genes-with-atlas`](skills/single-cell/prioritize-disease-genes-with-atlas/) | ⚪ community | 1.0.0 | Prioritize disease-associated genes by combining an existing condition-vs-control differential expression result (per cell type) with a precalculated cell-type atlas, offline. |
-| [`qc-cellranger-with-mcp`](skills/single-cell/qc-cellranger-with-mcp/) | ⚪ community | 0.1.2 | Run ambient correction, filtering and doublet removal through an already configured CellQC MCP service for raw and filtered Cell Ranger deliveries. |
+| [`qc-cellranger-with-mcp`](skills/single-cell/qc-cellranger-with-mcp/) | ⚪ community | 0.1.3 | Run ambient correction, filtering and doublet removal through an already configured CellQC MCP service for raw and filtered Cell Ranger deliveries. |
 | [`qc-snrna-with-cellqc-standalone`](skills/single-cell/qc-snrna-with-cellqc-standalone/) | 🟢 core | 1.2.0 | Run the CellQC pipeline (ambient correction, count/feature/mitochondrial filtering, doublet calling, nuclear fraction) over a cohort of 10x Cell Ranger libraries by hand, with bash plus conda or a container, from installing cellqc to validating result/metrics.csv. |
 | [`score-gene-signatures-with-scanpy`](skills/single-cell/score-gene-signatures-with-scanpy/) | ⚪ community | 1.0.0 | Score every cell for one or more gene signatures with scanpy score_genes (the signature's mean expression minus that of a matched random control gene set) and summarise each score per group, for example cell type by condition, as n, mean, median and IQR, with per-cell scores, box plots and a JSON coverage report. |
 
@@ -189,7 +189,7 @@ For AiScientist, run its deployment helper from the **application checkout**:
 
 ```bash
 AISCIENTIST_SKILLS_REPO=lijinbio/aiscientist-skills \
-  bash deploy/deploy_skills.sh v0.2.11
+  bash deploy/deploy_skills.sh v0.2.12
 ```
 
 Verify the bundle and `catalog.json` against the release's `SHA256SUMS`. The application also verifies its configured
@@ -243,7 +243,7 @@ use; the commands below are the same afterwards.
 ```bash
 # without a clone, straight from GitHub (pin a tag for reproducibility)
 pip install git+https://github.com/lijinbio/aiscientist-skills.git
-pipx install git+https://github.com/lijinbio/aiscientist-skills.git@v0.2.11
+pipx install git+https://github.com/lijinbio/aiscientist-skills.git@v0.2.12
 uvx --from git+https://github.com/lijinbio/aiscientist-skills.git aiscientist-skill --help
 
 # from a clone, for contributing (pick one)

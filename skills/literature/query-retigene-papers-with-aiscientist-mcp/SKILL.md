@@ -5,13 +5,13 @@ license: MIT
 compatibility: Requires the aiscientist-mcp packages (common, retigene-rag) or the pinned server image, a copy of the RetiGene index (about 440 MB) with a RetiGene gene table release for the lookups, an MCP client or the bundled CLI client, and a model set in the server's environment (a Claude key or an OpenAI-compatible endpoint; validated on Claude Haiku 5.5). The skill holds no secret. No GPU. Network for the model calls.
 metadata:
   category: literature
-  version: "0.0.2"
+  version: "0.0.3"
   status: community
   author: "Yijun Sun"
   tags: "literature, rag, mcp, retina, inherited-retinal-disease, haploinsufficiency, gene-curation, claude"
-  tested-with: "aiscientist-mcp common 0.0.2 and retigene-rag 0.0.1 (pip, and the image of containers/retigene-rag; 0.0.2 changes only how a gene's two readings are merged when a reply could not be read, unit-tested, and the measurements here refer to 0.0.1), mcp 2.3.0, anthropic 1.13.0, Python 3.13.3, Claude Haiku 5.5 and Claude Sonnet 5.5, Claude Code 2.1.205; the RetiGene index of 2026-10-11 (1,736 papers, 426,706 sentences) and the RetiGene gene table v1.15 (779 records)"
+  tested-with: "aiscientist-mcp common 0.0.2 and retigene-rag 0.0.1 (pip, and the image of containers/retigene-rag; the measurements here refer to 0.0.1, and for 0.0.6 the install, the image and its tool list were checked and its changes are unit-tested upstream, no curation was run again), mcp 2.3.0, anthropic 1.13.0, Python 3.13.3, Claude Haiku 5.5 and Claude Sonnet 5.5, Claude Code 2.1.205; the RetiGene index of 2026-10-11 (1,736 papers, 426,706 sentences) and the RetiGene gene table v1.15 (779 records)"
   compute: "one curation: 2.5-3.5 min, 711-770 model calls, 2.2-2.4 M input and 0.45-0.49 M output tokens, $0.31-0.39 with Claude Haiku reading and reviewing ($0.78 with a Claude Sonnet review); asked again it is reused at once, and with rerun it takes 17 s from the reply cache; a gene table lookup answers in one call (27 questions asked twice with Claude Haiku: 53 of 54 correct, the 44 table questions in about 2 turns each); other calls 2-15 s each as one-shot CLI or container calls, most of it loading the corpus (about 2 GB of memory); no GPU"
-  image: "docker://ghcr.io/lijinbio/mcp-retigene-rag@sha256:bb4325c1d768ad0d2bd05302d747ab2ce7c609e567a2749e0cda28acd4f7d63a"
+  image: "docker://ghcr.io/lijinbio/mcp-retigene-rag@sha256:350dcd74c19d573de1f5ee7b51c5f80fc57c36b6c47b6d4506f3e93727959f5f"
   cpus: "2"
   mem_gb: "8"
   time_limit: "01:00:00"
@@ -59,13 +59,13 @@ https://retigene.erdc.info/, which the server does not ship: put it in the index
 ## 1. Install the server
 
 The install is pinned to release tags of `lijinbio/aiscientist-mcp`: `common-v0.0.2` and
-`retigene-rag-v0.0.2`.
+`retigene-rag-v0.0.6`.
 
 ```bash
 python3.13 -m venv /path/to/envs/retigene-mcp
 source /path/to/envs/retigene-mcp/bin/activate
 pip install mcp==2.3.0 anthropic==1.13.0 numpy
-for t in common-v0.0.2 retigene-rag-v0.0.2; do
+for t in common-v0.0.2 retigene-rag-v0.0.6; do
   pip install --no-deps --force-reinstall "git+https://github.com/lijinbio/aiscientist-mcp@${t}#subdirectory=packages/${t%-v*}"
 done
 aiscientist-mcp --server retigene-rag-mcp tools   # lists the 12 tools below
@@ -82,10 +82,10 @@ one container per call, with the index mounted read-only and `AISCI_EXECUTOR=inl
 ```bash
 docker run --rm -e AISCI_EXECUTOR=inline -e AISCI_DATA_DIR=/work/data -e RETIGENE_INDEX=/index \
   -e ANTHROPIC_API_KEY -v /path/to/datasets/retigene/v2026.11:/index:ro -v /path/to/work:/work \
-  ghcr.io/lijinbio/mcp-retigene-rag@sha256:bb4325c1d768ad0d2bd05302d747ab2ce7c609e567a2749e0cda28acd4f7d63a aiscientist-mcp --server retigene-rag-mcp tools
+  ghcr.io/lijinbio/mcp-retigene-rag@sha256:350dcd74c19d573de1f5ee7b51c5f80fc57c36b6c47b6d4506f3e93727959f5f aiscientist-mcp --server retigene-rag-mcp tools
 ```
 
-With apptainer, pull the same digest (`apptainer pull mcp-retigene-rag_0.0.2.sif docker://...`), pass the
+With apptainer, pull the same digest (`apptainer pull mcp-retigene-rag_0.0.6.sif docker://...`), pass the
 settings as `APPTAINERENV_<name>` and bind the index and the data folder.
 
 ## 2. Configure
@@ -118,14 +118,14 @@ claude mcp get retigene-rag   # project scope: "Pending approval" until you run 
 
 | Tool | Arguments | Returns | Time (tested) |
 | --- | --- | --- | --- |
-| `get_gene` | `gene` | every record of the symbol: status, inheritance, phenotypes with their inheritance, functions, diseases, expression, key papers and whether each is in the corpus; `found: false` with similar symbols when absent | seconds |
+| `get_gene` | `gene`, `inheritance`, `phenotypes` | every record of the symbol: status, inheritance, phenotypes with their inheritance, functions, diseases, expression, key papers and whether each is in the corpus; `found: false` with similar symbols when absent. `gene` may be an HGNC previous symbol or alias (`matched_by` says which); with `inheritance` or `phenotypes`, what you are about to state, `check.differs` lists what the record does not hold | seconds |
 | `find_genes` | `phenotypes`, `inheritance`, `functions`, `status`, `gene_class`, `cell_type`, `cell_group`, `tissue_expression`, `variant_spectrum`, `disease`, `group_by`, `limit` | every gene meeting all conditions: the count, all symbols, the first `limit` rows; with `group_by`, counts per value | seconds |
-| `search_sentences` | `terms`, `gene`, `limit`, `offset` | every sentence holding a term, as `PMID p c: sentence` lines, with the total | 10 s |
-| `search_passages` | `query`, `terms`, `top_k` | the passages nearest the query by embedding; with `terms`, only passages holding them | 15 s |
+| `search_sentences` | `terms`, `gene`, `aliases`, `limit`, `offset` | every sentence holding a term, as `PMID p c: sentence` lines, with the total; with `gene`, only sentences naming it (`aliases=true`: or its HGNC aliases) and `gene_facts`, the table's record of it | 10 s |
+| `search_passages` | `query`, `terms`, `top_k`, `gene` | the passages nearest the query by embedding; with `terms`, only passages holding them; with `gene`, its key papers' passages and those naming it first (`scope` on each) and `gene_facts` | 15 s |
 | `read_passage` | `pmid`, `chunk` | the passage with citation, title and DOI | seconds |
 | `submit_curation` | `question`, `terms`, `estimate_only`, `max_cost_usd`, `rerun` | `curation_id`, `state`, the A and B genes, time, calls, tokens, cost | 2.5-3.5 min; estimate 19 s |
-| `curation_status` | `curation_id` | `state`, model calls so far | seconds |
-| `get_genes` | `curation_id`, `grades`, `top`, `full` | the gene table | seconds |
+| `curation_status` | `curation_id` | `state`, model calls so far; `OUTDATED` for a curation that retigene-rag 0.0.1 made, which `submit_curation` with the same terms makes again from the reply cache | seconds |
+| `get_genes` | `curation_id`, `grades`, `top`, `full` | the gene table; each row has `retigene` (the gene's status and inheritance there, or `not listed`), and an A or B row has `table_note` when that record does not fit the claim (AR only, or discarded) | seconds |
 | `get_evidence` | `curation_id`, `gene`, `pmid`, `grades`, `offset`, `limit` | the sentence table | seconds |
 | `evaluate` | `curation_id`, `reference` | A recall (all, 10 ocular, 5 syndromic), B apart, N listed, against the curator reference of 2026-11-04 | seconds |
 | `write_report` | `curation_id` | `report.md` with both tables | seconds |
@@ -148,6 +148,8 @@ $S call find_genes '{"functions": ["Cilium"], "group_by": "phenotype"}'  # count
   ask again. Inheritance is `AR`, `AD`, `XL` or `MT`.
 - A symbol can have two records (established for one phenotype, a candidate for another), and a few
   records are loci; both are marked in the answer.
+- `get_gene` also takes an HGNC previous symbol or alias (NPHP6 for CEP290); an alias of several RetiGene
+  genes is answered with `ambiguous`, the genes it names.
 - A gene's key papers are where a search of the corpus starts, not a filter: in the tested corpus, 37% of
   the sentences that name a gene are in other genes' papers.
 
@@ -181,7 +183,9 @@ An agent given only the server's tools does the same by itself: in all eight tes
 and Claude Sonnet, the question above and "Which genes cause eye disease when one copy is lost, according to
 the RetiGene papers?") it searched "haploinsufficien" with variants of its own and called `submit_curation`
 once. Words for the same property ("one copy", "reduced dosage") may be added; the curation always reads
-the rules' own dosage wording too.
+the rules' own dosage wording too, and since 0.0.5 the phrases "one copy is lost", "loss of one copy",
+"single functional copy" and "heterozygous loss". Since 0.0.6 a sentence is filed under the genes it
+names, and under its neighbours' genes only when it names none.
 
 For a question about one topic:
 
@@ -199,13 +203,14 @@ Each curation folder `$AISCI_DATA_DIR/retigene-rag/<curation_id>/` holds `genes.
 this order:
 
 1. **Coverage** (`found` in the result): sentences and genes found. A term that finds nothing, or far fewer
-   sentences than `search_sentences` showed, means a typo.
+   sentences than `search_sentences` showed, means a typo. `found.genes_named_nearby_only` counts the genes
+   that no sentence of their own names, only a neighbouring one.
 2. **Grades**: every A row has a `quote` copied verbatim from the corpus, with its `pmid`, `page` and
    `sentence_id`; `code_adjusted` says where the rules changed the review model's grade, and why.
 3. **Unresolved genes** (`unresolved`): genes whose replies could not be read are listed apart and never as
    A. `submit_curation` with `rerun=true` reads them again, the others from the cache.
 4. **Against the reference** (`evaluate`): on the haploinsufficiency question every tested run (Claude Haiku 5.5
-   reading) listed the 15 A genes as A (10/10 ocular, 5/5 syndromic), kept the 7 B genes apart and listed neither N gene. A genes outside the reference (ABCA4, FSCN2 every run; CLN8, FH in some) are for a curator to check: FH is factor H, the CFH protein, read as a gene. With another model, run `evaluate` before
+   reading) listed the 15 A genes as A (10/10 ocular, 5/5 syndromic), kept the 7 B genes apart and listed neither N gene. A genes outside the reference (ABCA4, FSCN2 every run; CLN8, FH in some) are for a curator to check: FH is factor H, the CFH protein, read as a gene (since 0.0.5, FH is not a gene in a paper on factor H, and a Roman numeral such as "II" is never taken as a gene's previous symbol or alias). With another model, run `evaluate` before
    relying on its list: its recall is its own.
 
 ## Report

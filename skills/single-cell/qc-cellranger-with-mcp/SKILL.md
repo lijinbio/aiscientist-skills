@@ -4,18 +4,18 @@ description: Run ambient correction, filtering and doublet removal through an al
 license: MIT
 metadata:
   category: single-cell
-  version: 0.1.3
+  version: 0.1.4
   status: community
   tags: mcp, cellqc
-  tested-with: aiscientist-mcp-cellqc 0.0.5, common 0.0.4; image and default Docker CLI smoke; frozen CellQC 0.3.6 environment; 0.0.6 changes only the wording of the result (unit-tested upstream; image tool list checked); strict cohort parity and website acceptance pending
+  tested-with: aiscientist-mcp-cellqc 0.0.5, common 0.0.4; image and default Docker CLI smoke; frozen CellQC 0.3.6 environment; 0.0.6 changes only the wording of the result and 0.0.7 hands on each library's diagnostic plots (both unit-tested upstream; 0.0.6's image tool list checked, 0.0.7 changes no tool); strict cohort parity and website acceptance pending
   compute: 'Service default: 16 CPUs, 80 GB, 8 hours; size the real cohort separately'
   requires-gpu: 'false'
   scheduler: optional
   requires-network: install
   requires-secrets: none
   mcp-server: cellqc
-  mcp-package-version: 0.0.6
-  image: "docker://ghcr.io/lijinbio/mcp-cellqc@sha256:26c7417c1a65b05b148ff5721e5b6a2748fae62af8585db0607278da8586a89a"
+  mcp-package-version: 0.0.7
+  image: "docker://ghcr.io/lijinbio/mcp-cellqc@sha256:021dd55b219a06468c00089c6c70a4b9acb9192b7ecdf0a6559264af9f1989f1"
   cpus: "16"
   mem_gb: "80"
   time_limit: "02:00:00"
@@ -26,7 +26,7 @@ metadata:
 Use the registered `cellqc` service for raw 10x deliveries, retaining the current
 `qc-snrna-with-cellqc-standalone` workflow when that service is unavailable. Discover the real
 client tool names and schemas; do not assume an unregistered `mcp_` alias exists. This new
-community skill pins the upstream `cellqc-v0.0.6` release image; the released standalone skill keeps its own image.
+community skill pins the upstream `cellqc-v0.0.7` release image; the released standalone skill keeps its own image.
 
 The 0.0.3 validation image failed strict parity: its full three-sample run retained 34,274 cells
 in total, but human barcode membership and doublet/ambient diagnostics differed from the
@@ -35,6 +35,9 @@ isolates the MCP interpreter. Version 0.0.5 preserves that environment and fixes
 for the default Docker entry point. Its image/default-CLI smoke passed; the frozen-environment
 full-cohort comparison and the website acceptance are still pending. Version 0.0.6 changes no
 counts: it describes a library whose ambient method failed as holding the uncorrected counts.
+Version 0.0.7 changes no counts either: each library's diagnostic plots (barcode rank, ambient
+RNA, the violins before and after filtering, nuclear fraction, pANN, the doublet UMAP and the
+scDblFinder score) are handed on under `figures/` as `<sample>_<n>_<plot>.png`, beside the QC violin.
 Require recorded strict parity and website acceptance before cutover; successful task
 completion alone does not establish interchangeable results.
 

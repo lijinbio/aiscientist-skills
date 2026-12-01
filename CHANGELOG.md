@@ -6,6 +6,16 @@ All notable changes to this repository are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.13] - 2026-12-01
+
+### Changed
+
+- `single-cell/qc-cellranger-with-mcp` 0.1.4 pins CellQC MCP 0.0.7
+  (`ghcr.io/lijinbio/mcp-cellqc@sha256:021dd55b219a…`, lijinbio/aiscientist-mcp#20). Each library's
+  diagnostic plots (barcode rank, ambient RNA, the violins before and after filtering, nuclear fraction,
+  pANN, the doublet UMAP and the scDblFinder score) are handed on under `figures/` beside the QC violin;
+  they used to be only inside CellQC's `report.html`. No counts change.
+
 ## [0.2.12] - 2026-11-30
 
 ### Changed

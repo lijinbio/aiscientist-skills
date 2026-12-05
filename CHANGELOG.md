@@ -6,6 +6,18 @@ All notable changes to this repository are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.14] - 2026-12-04
+
+### Changed
+
+- `literature/query-retigene-papers-with-aiscientist-mcp` 0.0.4 pins retigene-rag MCP 0.0.8
+  (`ghcr.io/lijinbio/mcp-retigene-rag@sha256:49a03ec576ea…`, lijinbio/aiscientist-mcp#22, #23). An A needs a
+  sentence that names the gene and a RetiGene record that is not recessive only or discarded, and the review
+  model reads the claim again in its passage beside the corpus' statements of the gene's inheritance (0.0.7).
+  The agent then reads each A gene in its paper itself with `verify_genes` and records a verdict with
+  `record_verdicts`; `get_genes`, `evaluate` and `write_report` give the grade after that reading (0.0.8).
+  The skill's tool table, install tags and validation steps follow.
+
 ## [0.2.13] - 2026-12-01
 
 ### Changed

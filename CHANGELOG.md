@@ -6,6 +6,15 @@ All notable changes to this repository are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.15] - 2026-12-05
+
+### Changed
+
+- `literature/query-retigene-papers-with-aiscientist-mcp` 0.0.5 pins retigene-rag MCP 0.0.9
+  (`ghcr.io/lijinbio/mcp-retigene-rag@sha256:04043709b363…`, lijinbio/aiscientist-mcp#24): `verify_genes` shows
+  the claim sentence whole, and its pages fit the AiScientist bridge's transport. The agent records its
+  verdicts while the pages are in front of it (in the same step).
+
 ## [0.2.14] - 2026-12-04
 
 ### Changed

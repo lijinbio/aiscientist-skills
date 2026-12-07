@@ -5,13 +5,13 @@ license: MIT
 compatibility: Requires the aiscientist-mcp packages (common, retigene-rag) or the pinned server image, a copy of the RetiGene index (about 440 MB) with a RetiGene gene table release for the lookups, an MCP client or the bundled CLI client, and a model set in the server's environment (a Claude key or an OpenAI-compatible endpoint; validated on Claude Haiku 5.5). The skill holds no secret. No GPU. Network for the model calls.
 metadata:
   category: literature
-  version: "0.0.5"
+  version: "0.0.6"
   status: community
   author: "Yijun Sun"
   tags: "literature, rag, mcp, retina, inherited-retinal-disease, haploinsufficiency, gene-curation, claude"
-  tested-with: "aiscientist-mcp common 0.0.2 and retigene-rag 0.0.1 (pip, and the image of containers/retigene-rag; the measurements here refer to 0.0.1 unless marked; 0.0.7 to 0.0.9 were run on the index and gene table below with Claude Haiku 5.5, the curation and agents reading its A genes with verify_genes and record_verdicts), mcp 2.3.0, anthropic 1.13.0, Python 3.13.3, Claude Haiku 5.5 and Claude Sonnet 5.5, Claude Code 2.1.205; the RetiGene index of 2026-10-11 (1,736 papers, 426,706 sentences) and the RetiGene gene table v1.15 (779 records)"
-  compute: "one curation: 2.5-3.5 min, 711-770 model calls, 2.2-2.4 M input and 0.45-0.49 M output tokens, $0.31-0.39 with Claude Haiku reading and reviewing ($0.78 with a Claude Sonnet review); asked again it is reused at once, and with rerun it takes 17 s from the reply cache; a gene table lookup answers in one call (27 questions asked twice with Claude Haiku: 53 of 54 correct, the 44 table questions in about 2 turns each); other calls 2-15 s each as one-shot CLI or container calls, most of it loading the corpus (about 2 GB of memory); no GPU"
-  image: "docker://ghcr.io/lijinbio/mcp-retigene-rag@sha256:04043709b363be4bd36647ef752f7943bff80f995f4b63aa12e41ccebf6385ae"
+  tested-with: "aiscientist-mcp common 0.0.2 and retigene-rag 0.0.1 (pip, and the image of containers/retigene-rag; the measurements here refer to 0.0.1 unless marked; 0.0.7 to 0.0.10 were run on the index and gene table below with Claude Haiku 5.5, the curation and agents reading its A genes with verify_genes and record_verdicts), mcp 2.3.0, anthropic 1.13.0, Python 3.13.3, Claude Haiku 5.5 and Claude Sonnet 5.5, Claude Code 2.1.205; the RetiGene index of 2026-10-11 (1,736 papers, 426,706 sentences) and the RetiGene gene table v1.15 (779 records)"
+  compute: "one curation: 2.5-3.5 min, 711-770 model calls, 2.2-2.4 M input and 0.45-0.49 M output tokens, $0.31-0.39 with Claude Haiku reading and reviewing ($0.78 with a Claude Sonnet review); asked again it is reused at once, and with rerun it takes 17 s from the reply cache; a gene table lookup answers in one call (27 questions asked twice with Claude Haiku: 53 of 54 correct, the 44 table questions in about 2 turns each); other calls 2-15 s each as one-shot CLI or container calls, most of it loading the corpus (about 2 GB of memory), except verify_genes, record_verdicts and read_passage, which since 0.0.10 read a look-up in RETIGENE_CACHE (2-7 s in a Slurm job on HPC3; the first after a curation from an older release builds it, 16-31 s); no GPU"
+  image: "docker://ghcr.io/lijinbio/mcp-retigene-rag@sha256:f0d8fa552f66c7bf2802bea3da8e8b8743ae540f8fad0a25c748ec86ab86b909"
   cpus: "2"
   mem_gb: "8"
   time_limit: "01:00:00"
@@ -59,13 +59,13 @@ https://retigene.erdc.info/, which the server does not ship: put it in the index
 ## 1. Install the server
 
 The install is pinned to release tags of `lijinbio/aiscientist-mcp`: `common-v0.0.2` and
-`retigene-rag-v0.0.9`.
+`retigene-rag-v0.0.10`.
 
 ```bash
 python3.13 -m venv /path/to/envs/retigene-mcp
 source /path/to/envs/retigene-mcp/bin/activate
 pip install mcp==2.3.0 anthropic==1.13.0 numpy
-for t in common-v0.0.2 retigene-rag-v0.0.9; do
+for t in common-v0.0.2 retigene-rag-v0.0.10; do
   pip install --no-deps --force-reinstall "git+https://github.com/lijinbio/aiscientist-mcp@${t}#subdirectory=packages/${t%-v*}"
 done
 aiscientist-mcp --server retigene-rag-mcp tools   # lists the 14 tools below
@@ -82,10 +82,10 @@ one container per call, with the index mounted read-only and `AISCI_EXECUTOR=inl
 ```bash
 docker run --rm -e AISCI_EXECUTOR=inline -e AISCI_DATA_DIR=/work/data -e RETIGENE_INDEX=/index \
   -e ANTHROPIC_API_KEY -v /path/to/datasets/retigene/v2026.11:/index:ro -v /path/to/work:/work \
-  ghcr.io/lijinbio/mcp-retigene-rag@sha256:04043709b363be4bd36647ef752f7943bff80f995f4b63aa12e41ccebf6385ae aiscientist-mcp --server retigene-rag-mcp tools
+  ghcr.io/lijinbio/mcp-retigene-rag@sha256:f0d8fa552f66c7bf2802bea3da8e8b8743ae540f8fad0a25c748ec86ab86b909 aiscientist-mcp --server retigene-rag-mcp tools
 ```
 
-With apptainer, pull the same digest (`apptainer pull mcp-retigene-rag_0.0.9.sif docker://...`), pass the
+With apptainer, pull the same digest (`apptainer pull mcp-retigene-rag_0.0.10.sif docker://...`), pass the
 settings as `APPTAINERENV_<name>` and bind the index and the data folder.
 
 ## 2. Configure
@@ -99,7 +99,7 @@ settings as `APPTAINERENV_<name>` and bind the index and the data folder.
 | `ANTHROPIC_API_KEY` | your own Claude key, when the model is Claude (`ANTHROPIC_BASE_URL` for a proxy) | your key |
 | `RETIGENE_CHECK_MODEL`, `RETIGENE_REVIEW_MODEL` | the two readers | `claude-haiku-5-5`, `claude-haiku-5-5` |
 | `RETIGENE_PROVIDER`, `RETIGENE_BASE_URL`, `RETIGENE_API_KEY` | `openai` and an OpenAI-compatible endpoint instead of Claude | unset (Claude) |
-| `RETIGENE_CACHE` | model replies, reused by later curations | `<root>/retigene-rag/cache` |
+| `RETIGENE_CACHE` | model replies, reused by later curations, and the corpus look-up (about 32 MB per index); must be writable, or those calls load the corpus | `<root>/retigene-rag/cache` |
 
 ## 3. Register the server
 
@@ -126,7 +126,7 @@ claude mcp get retigene-rag   # project scope: "Pending approval" until you run 
 | `submit_curation` | `question`, `terms`, `estimate_only`, `max_cost_usd`, `rerun` | `curation_id`, `state`, the A and B genes, time, calls, tokens, cost | 2.5-3.5 min; estimate 19 s |
 | `curation_status` | `curation_id` | `state`, model calls so far; `OUTDATED` for a curation that retigene-rag 0.0.1 made, which `submit_curation` with the same terms makes again from the reply cache | seconds |
 | `get_genes` | `curation_id`, `grades`, `top`, `full` | the gene table: the grade after the agent's reading (`final_grade`, `verified`, `verdict_reason`) beside the curation's; each row has `retigene` (the gene's status and inheritance there, or `not listed`) and `source_check` (the reading of an A's claim in its passage); `verification` names the A genes the agent confirmed, did not read and took down. An A whose RetiGene record is autosomal recessive only, or discarded, is B, with the record in `code_adjusted` | seconds |
-| `verify_genes` | `curation_id`, `grades`, `genes`, `offset` | for the agent to read the A genes itself, a page at a time: each gene's claim (the whole sentence) inside its passage, the ids of its other claim sentences, RetiGene's record, the corpus' counter-evidence and the curation's own reading; `how` (first page) says what to decide | seconds per page |
+| `verify_genes` | `curation_id`, `grades`, `genes`, `offset` | for the agent to read the A genes itself, a page at a time: each gene's claim (the whole sentence) inside its passage, the ids of its other claim sentences, RetiGene's record, the corpus' counter-evidence and the curation's own reading; a gene that already has a verdict is one line (its verdict and sentence) unless `genes` names it; `how` (first page) says what to decide | seconds per page |
 | `record_verdicts` | `curation_id`, `verdicts` | keeps the agent's verdict on each gene (`confirmed`, `downgrade_B`, `downgrade_N`, with the sentence it rests on quoted verbatim and a reason); `accepted`, `refused` with why, and the final counts. Only a gene `verify_genes` has shown takes a verdict, and a verdict never raises a grade | seconds |
 | `get_evidence` | `curation_id`, `gene`, `pmid`, `grades`, `offset`, `limit` | the sentence table | seconds |
 | `evaluate` | `curation_id`, `reference` | A recall (all, 10 ocular, 5 syndromic), B apart, N listed, against the curator reference of 2026-11-04; `after_verdicts`, the same on the final grades | seconds |
@@ -175,9 +175,9 @@ $S call submit_curation "{\"question\": \"$Q\", \"terms\": [\"haploinsufficien\"
 
 ID=haploinsufficiency-<id from step 3>
 
-# 4. Read each A gene's claim in its paper (tested: the 15 A genes take six pages), every page, and record a
-#    verdict per gene while the pages are in front of you (an agent: in the same step); the quote is the
-#    sentence's words, copied verbatim.
+# 4. Read each A gene's claim in its paper (tested: the 15 A genes take six pages), every page, then record
+#    every gene's verdict in ONE record_verdicts while the pages are in front of you (an agent: in the same
+#    step); the quote is the sentence's words, copied verbatim.
 $S call verify_genes "{\"curation_id\": \"$ID\"}"                  # first page, with `how`
 $S call verify_genes "{\"curation_id\": \"$ID\", \"offset\": 3}"   # offset = next_offset of the page before
 $S call record_verdicts "{\"curation_id\": \"$ID\", \"verdicts\": [{\"gene\": \"PRPF31\", \"verdict\": \"confirmed\", \"sentence_id\": \"<id from the page>\", \"quote\": \"<that sentence>\", \"reason\": \"<one sentence>\"}]}"
@@ -205,7 +205,10 @@ curation kept the 15 A genes and the 7 B genes apart (without the gene table FSC
 RetiGene records it as discarded); three agents read all six pages and kept the 15 A genes after their
 verdicts, in 10-13 turns and about $0.02 each. Since 0.0.9 the claim sentence is shown whole (on the
 AiScientist staging site PRPF4's and PRPH2's claims, cut at 240 characters, lost the words they rest on and
-an agent took both to B), and a page fits the AiScientist bridge's 12,000-character transport.
+an agent took both to B), and a page fits the AiScientist bridge's 12,000-character transport. Since 0.0.10
+the verdicts are recorded once, after the last page (an agent that recorded after every page ran out of
+turns on the production site), a step done again shows the genes already judged as one line each, and these
+calls no longer load the corpus.
 
 For a question about one topic:
 

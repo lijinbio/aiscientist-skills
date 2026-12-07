@@ -6,6 +6,16 @@ All notable changes to this repository are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.16] - 2026-12-07
+
+### Changed
+
+- `literature/query-retigene-papers-with-aiscientist-mcp` 0.0.6 pins retigene-rag MCP 0.0.10
+  (`ghcr.io/lijinbio/mcp-retigene-rag@sha256:f0d8fa552f66…`, lijinbio/aiscientist-mcp#25): `verify_genes`,
+  `record_verdicts` and `read_passage` read a look-up in `RETIGENE_CACHE` instead of loading the corpus, a
+  gene that already has a verdict is shown as one line, and step 4 records the verdicts once, after the last
+  page.
+
 ## [0.2.15] - 2026-12-05
 
 ### Changed

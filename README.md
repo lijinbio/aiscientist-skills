@@ -69,7 +69,7 @@ Single-cell and single-nucleus RNA-seq: QC, integration, annotation and downstre
 | Skill | Status | Version | What it does |
 | --- | --- | --- | --- |
 | [`analyze-scrna-with-mcp`](skills/single-cell/analyze-scrna-with-mcp/) | ⚪ community | 0.1.4 | Run QC, clustering, differential expression, enrichment and marker annotation through an already configured scrna-analysis MCP service. |
-| [`annotate-cells-with-scgpt-mcp`](skills/single-cell/annotate-cells-with-scgpt-mcp/) | ⚪ community | 0.1.1 | Transfer cell labels from an approved reference model through an already configured scgpt-annotation MCP service. |
+| [`annotate-cells-with-scgpt-mcp`](skills/single-cell/annotate-cells-with-scgpt-mcp/) | ⚪ community | 0.1.2 | Transfer cell labels from an approved reference model through an already configured scgpt-annotation MCP service. |
 | [`annotate-clusters-by-markers`](skills/single-cell/annotate-clusters-by-markers/) | ⚪ community | 1.0.0 | Reference-free cell-type annotation of clusters from a curated marker panel with scanpy. |
 | [`compare-conditions-by-celltype`](skills/single-cell/compare-conditions-by-celltype/) | ⚪ community | 1.0.0 | Condition-vs-control differential expression within each cell type (for example KO vs WT, or disease vs control, per cell type) with scanpy rank_genes_groups (Wilcoxon, explicit reference group). |
 | [`compare-two-groups-with-scanpy`](skills/single-cell/compare-two-groups-with-scanpy/) | ⚪ community | 1.0.0 | Differential expression between two named groups of cells (for example disease vs control, or cluster 3 vs cluster 5) with scanpy rank_genes_groups (Wilcoxon) and an explicit reference group, from an AnnData file to a ranked CSV table and a JSON summary. |

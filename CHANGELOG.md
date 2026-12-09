@@ -6,6 +6,16 @@ All notable changes to this repository are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.17] - 2026-12-08
+
+### Changed
+
+- `single-cell/explore-atlas-expression-with-aiscientist-mcp` 0.0.3 pins atlas-expression-exploration MCP 0.0.5
+  (`ghcr.io/lijinbio/mcp-atlas-expression-exploration@sha256:e54a3fc5d25e…`, lijinbio/aiscientist-mcp#26): an atlas
+  without a class or region column leaves those positions of `ATLAS_OBS_COLS` empty and gets the tables and
+  plots its columns allow, by cell type when there is no class; `plot_dotplot` names a plot it left out in
+  `skipped`. The skill says how AiScientist chooses the columns and to report `skipped` and `note`.
+
 ## [0.2.16] - 2026-12-07
 
 ### Changed

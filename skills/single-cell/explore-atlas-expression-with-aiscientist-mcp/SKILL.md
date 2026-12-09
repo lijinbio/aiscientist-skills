@@ -5,13 +5,13 @@ license: MIT
 compatibility: Requires conda or mamba with the aiscientist-mcp packages (common, atlas-expression-exploration) installed from GitHub, or apptainer with the pinned server image, and an MCP client (Claude Code or any stdio MCP client) or the bundled aiscientist-mcp CLI client. The full-atlas step streams the count matrix in chunks (2.2 GB peak for 8.3e9 non-zeros; server 0.0.3 and earlier loaded it whole, 218 GiB); Slurm optional. Network only to install and for the one-time HGNC download.
 metadata:
   category: single-cell
-  version: "0.0.2"
+  version: "0.0.3"
   status: community
   author: "Jin Li"
   tags: "scrna-seq, snrna-seq, gene-expression, mcp, scanpy, dot-plot, violin-plot, umap, cell-atlas, retina"
-  tested-with: "aiscientist-mcp common 0.0.2, atlas-expression-exploration 0.0.2 (conda), 0.0.3 (image) and 0.0.4 (image, with common 0.0.4, on the full atlas), mcp 2.3.0, scanpy 1.12.5, anndata 0.13.4, Python 3.13.18, Claude Code 2.1.309"
+  tested-with: "aiscientist-mcp common 0.0.2, atlas-expression-exploration 0.0.2 (conda), 0.0.3 (image), 0.0.4 (image, with common 0.0.4, on the full atlas) and 0.0.5 (image, on an atlas without a class column), mcp 2.3.0, scanpy 1.12.5, anndata 0.13.4, Python 3.13.18, Claude Code 2.1.309"
   compute: "full-atlas step with server 0.0.4: Slurm job, 4 CPUs, 2.2 GB peak, 8 min for 3.18M nuclei (0.0.2 loaded the atlas whole: 218 GiB peak, 10.5-12.5 min); plot and report calls 5-9 min each from a conda env on a network filesystem (mostly server start and imports), 9-19 s each in the image on a 40,000-nucleus subset"
-  image: "docker://ghcr.io/lijinbio/mcp-atlas-expression-exploration@sha256:725b31a8cc4f19472144bd6058d9736823718a753a3edf68b1e279f497a6fbaf"
+  image: "docker://ghcr.io/lijinbio/mcp-atlas-expression-exploration@sha256:e54a3fc5d25e48c5095bd777dbe89b5ad58916c6d0f4dafa0146a31eb3b9ba52"
   cpus: "4"
   mem_gb: "32"
   time_limit: "04:00:00"
@@ -55,7 +55,15 @@ The tested runs:
   object, one `apptainer exec --containall` with `AISCI_EXECUTOR=inline` in a 4-CPU job: 7 min 59 s
   and 2.2 GB peak (Slurm MaxRSS). The LRAT and RHO rows of `summary_majorclass.tsv` equal those
   written by 0.0.3 for the same atlas in every numeric column (20 rows). The conda install of
-  §1 was not run again with the 0.0.4 tags.
+  §1 was not run again with the 0.0.4 or 0.0.5 tags.
+- **Image 0.0.5, an atlas without a class column.** A 400-cell atlas laid out like the lens file
+  of the Human Eye Cell Atlas: `cell_type` (6 values) and `donorid`, no class column, and
+  `dataset`, `technology` and `tissue` with one value each. With
+  `ATLAS_OBS_COLS=,cell_type,,donorid` the query `CRYAA, CRYBB2, MIP` ran through
+  `write_report` in the image (`AISCI_EXECUTOR=inline`). The table, dot plot and violin plot are
+  by cell type; `plot_dotplot` names the class plot in `skipped`; `get_summary` at the default
+  level returns the cell-type rows with a `note`, and at `region_class` an error that says the
+  atlas has no class and region column.
 
 Replace every `/path/to/...`, `<partition>` and `<account>` with your own values.
 
@@ -95,6 +103,11 @@ it creates the query's `report.md`. AiScientist's separate `write_report` plan s
 whole run's manuscript. Use `atlas_write_report` for the Atlas query report. The generic MCP
 and CLI examples below retain the server's name `write_report`.
 
+The bridge chooses `ATLAS_OBS_COLS` from the attached file's column names and category counts.
+An atlas with no class column, such as the lens files of the Human Eye Cell Atlas, gets its
+results by cell type: there is no class-level table or dot plot, and the tools say so. Report
+what `skipped` and `note` say instead of describing a class-level result.
+
 The bridge supplies the approved dataset mount, `ATLAS_H5AD`, `AISCI_DATA_DIR`,
 `AISCI_EXECUTOR=inline`, job resources and artifact collection. Pass `genes` unchanged; if
 specifying `atlas`, use the attached dataset or its authorized source. The bridge validates
@@ -111,14 +124,14 @@ AiScientist supplies those settings through its deployment.
 ## 1. Install the server
 
 The install is pinned to release tags of `lijinbio/aiscientist-mcp`: `common-v0.0.4` and
-`atlas-expression-exploration-v0.0.4`.
+`atlas-expression-exploration-v0.0.5`.
 
 ```bash
 mamba create -y -n visionkb_mcp -c conda-forge python=3.13.18 scanpy=1.12.5 anndata=0.13.4 pyarrow=26.0.0 mcp=2.3.0 pytest ruff
 
 source "$(conda info --base)/etc/profile.d/conda.sh"
 conda activate visionkb_mcp
-for t in common-v0.0.4 atlas-expression-exploration-v0.0.4; do
+for t in common-v0.0.4 atlas-expression-exploration-v0.0.5; do
   pip install --no-deps --force-reinstall "git+https://github.com/lijinbio/aiscientist-mcp@${t}#subdirectory=packages/${t%-v*}"
 done
 aiscientist-mcp --server atlas-expression-exploration-mcp tools   # lists the 9 tools below
@@ -134,9 +147,9 @@ With `--containall` the settings of §2 pass as `APPTAINERENV_<name>`, and each 
 container, so use `AISCI_EXECUTOR=inline` inside a Slurm job:
 
 ```bash
-apptainer pull mcp-atlas-expression-exploration_0.0.4.sif docker://ghcr.io/lijinbio/mcp-atlas-expression-exploration@sha256:725b31a8cc4f19472144bd6058d9736823718a753a3edf68b1e279f497a6fbaf
+apptainer pull mcp-atlas-expression-exploration_0.0.5.sif docker://ghcr.io/lijinbio/mcp-atlas-expression-exploration@sha256:e54a3fc5d25e48c5095bd777dbe89b5ad58916c6d0f4dafa0146a31eb3b9ba52
 export APPTAINERENV_ATLAS_H5AD=/path/to/atlas.h5ad APPTAINERENV_AISCI_DATA_DIR=/path/to/data/aiscientist-mcp APPTAINERENV_AISCI_EXECUTOR=inline
-S="apptainer exec --containall --bind /path/to mcp-atlas-expression-exploration_0.0.4.sif aiscientist-mcp --server atlas-expression-exploration-mcp"
+S="apptainer exec --containall --bind /path/to mcp-atlas-expression-exploration_0.0.5.sif aiscientist-mcp --server atlas-expression-exploration-mcp"
 $S tools
 ```
 
@@ -153,7 +166,7 @@ or export them before using the CLI.
 | `ATLAS_H5AD` | default atlas `.h5ad`: raw counts in `X`, `obsm["X_umap"]` | `/path/to/atlas.h5ad` |
 | `AISCI_DATA_DIR` | data root; this server writes under `<root>/atlas-expression-exploration/` | `/path/to/data/aiscientist-mcp` |
 | `ATLAS_HGNC` | HGNC complete set; downloaded on first use if missing | `<root>/atlas-expression-exploration/hgnc_complete_set.txt` |
-| `ATLAS_OBS_COLS` | obs columns: class, cell type, region, donor, then extras | `majorclass,celltype,tissue,donor,sampleid` |
+| `ATLAS_OBS_COLS` | obs columns: class, cell type, region, donor, then extras; leave class or region empty when the atlas has no such column (`,cell_type,,donorid`) | `majorclass,celltype,tissue,donor,sampleid` |
 | `ATLAS_CLASS_ORDER` | display order of classes; others are appended alphabetically | `Rod,Cone,HC,BC,AC,RGC,MG,Astrocyte,Microglia,RPE` |
 | `AISCI_EXECUTOR` | `slurm` (sbatch), `local` (background process on this host) or `inline` (foreground; the call returns when the step ends) | `slurm` |
 | `AISCI_SLURM` | sbatch options of the first attempt | `--partition=<partition> --account=<account> --cpus-per-task=4 --mem=32G --time=04:00:00` |
@@ -191,7 +204,7 @@ Use `--scope user` for yourself everywhere. **Other MCP clients:** put the same 
 | `submit_query` | `genes`, `atlas`, `rerun` | `query_id`, `state`, `job_id`, `resolution` (returns at once, or at the end with `inline`; reuses a finished or running query) | seconds |
 | `query_status` | `query_id` | `state` (PENDING, RUNNING, COMPLETED, FAILED), `job_id`, `note`, `elapsed_s` | seconds |
 | `get_summary` | `query_id`, `level` (`majorclass`, `celltype`, `region_class`), `gene`, `top` | `rows` ranked by pseudobulk CP10k, `table` path | seconds |
-| `plot_dotplot` | `query_id` | `files`: `dotplot_<class>.pdf/.png`, `dotplot_<celltype>.pdf/.png` | 6-9 min* |
+| `plot_dotplot` | `query_id` | `files`: `dotplot_<class>.pdf/.png`, `dotplot_<celltype>.pdf/.png`; `skipped`: a plot left out and why | 6-9 min* |
 | `plot_violin` | `query_id`, `groupby` | `files`: `violin_<groupby>.pdf/.png` | 7 min* |
 | `plot_featureplot` | `query_id` | `files`: `featureplot.pdf/.png` | 6-7 min* |
 | `write_report` | `query_id` | `file`, `markdown` | 5-6 min* |
@@ -208,6 +221,12 @@ The tools behave as follows:
   `note`.
 - Every tool rejects a `query_id` outside the data directory.
 - The plot and report tools refuse to run until the query is `COMPLETED`.
+- An atlas without a class column (empty first position of `ATLAS_OBS_COLS`) has no `majorclass`
+  or `region_class` table and no dot plot by class: `get_summary` at `majorclass` returns the
+  cell-type rows with a `note`, `plot_violin` groups by cell type, and `write_report` reports by
+  cell type and says so. Without a region column there is no `region_class` table.
+- `plot_dotplot` names in `skipped` a plot it left out: a missing column, or one with a single
+  value, which groups nothing.
 
 ## 5. Run a query
 

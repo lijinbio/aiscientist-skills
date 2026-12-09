@@ -1,17 +1,17 @@
 ---
 name: query-retigene-papers-with-aiscientist-mcp
-description: Answer a question about inherited retinal disease genes from RetiGene, by calling the retigene-rag MCP server of the aiscientist-mcp repository. Its tools look genes up in the RetiGene gene table (status, inheritance, phenotype and functional categories, diseases, expression, key papers; exact lists and counts), search the RetiGene papers (about 1,700 full texts) by keyword and by embedding, and run a corpus-wide curation that grades each gene from its own sentences, each row with a verbatim quote, PMID and page. Use when asked what RetiGene records about a gene, which genes meet conditions ("autosomal dominant LCA genes"), which genes the RetiGene papers report with a property ("What are haploinsufficient genes in RetiGene papers?"), what these papers say about a gene, disease or method, or to install or register this server. For another corpus without the server, use read-whole-corpus-with-claude.
+description: Answer a question about inherited retinal disease genes from RetiGene, by calling the retigene-rag MCP server of the aiscientist-mcp repository. Its tools look genes up in the RetiGene gene table (status, inheritance, phenotype and functional categories, diseases, expression, key papers; exact lists and counts), search the RetiGene papers (about 1,700 full texts) by keyword and by embedding, run a corpus-wide curation that grades each gene from its own sentences, each row with a verbatim quote, PMID and page, and read a table of the mechanisms the papers state per gene (HI, DN, GOF, LOF). Use when asked what RetiGene records about a gene, which genes meet conditions ("autosomal dominant LCA genes"), which genes the RetiGene papers report with a property ("What are haploinsufficient genes in RetiGene papers?"), what these papers say about a gene, disease or method, or to install or register this server. For another corpus without the server, use read-whole-corpus-with-claude.
 license: MIT
 compatibility: Requires the aiscientist-mcp packages (common, retigene-rag) or the pinned server image, a copy of the RetiGene index (about 440 MB) with a RetiGene gene table release for the lookups, an MCP client or the bundled CLI client, and a model set in the server's environment (a Claude key or an OpenAI-compatible endpoint; validated on Claude Haiku 5.5). The skill holds no secret. No GPU. Network for the model calls.
 metadata:
   category: literature
-  version: "0.0.6"
+  version: "0.0.7"
   status: community
   author: "Yijun Sun"
   tags: "literature, rag, mcp, retina, inherited-retinal-disease, haploinsufficiency, gene-curation, claude"
-  tested-with: "aiscientist-mcp common 0.0.2 and retigene-rag 0.0.1 (pip, and the image of containers/retigene-rag; the measurements here refer to 0.0.1 unless marked; 0.0.7 to 0.0.10 were run on the index and gene table below with Claude Haiku 5.5, the curation and agents reading its A genes with verify_genes and record_verdicts), mcp 2.3.0, anthropic 1.13.0, Python 3.13.3, Claude Haiku 5.5 and Claude Sonnet 5.5, Claude Code 2.1.205; the RetiGene index of 2026-10-11 (1,736 papers, 426,706 sentences) and the RetiGene gene table v1.15 (779 records)"
+  tested-with: "aiscientist-mcp common 0.0.2 and retigene-rag 0.0.1 (pip, and the image of containers/retigene-rag; the measurements here refer to 0.0.1 unless marked; 0.0.7 to 0.0.10 were run on the index and gene table below with Claude Haiku 5.5, the curation and agents reading its A genes with verify_genes and record_verdicts; 0.0.11's gene-mechanism tools were run on the package's test index, and on the lab's index the table build was estimated, not yet run), mcp 2.3.0, anthropic 1.13.0, Python 3.13.3, Claude Haiku 5.5 and Claude Sonnet 5.5, Claude Code 2.1.205; the RetiGene index of 2026-10-11 (1,736 papers, 426,706 sentences) and the RetiGene gene table v1.15 (779 records)"
   compute: "one curation: 2.5-3.5 min, 711-770 model calls, 2.2-2.4 M input and 0.45-0.49 M output tokens, $0.31-0.39 with Claude Haiku reading and reviewing ($0.78 with a Claude Sonnet review); asked again it is reused at once, and with rerun it takes 17 s from the reply cache; a gene table lookup answers in one call (27 questions asked twice with Claude Haiku: 53 of 54 correct, the 44 table questions in about 2 turns each); other calls 2-15 s each as one-shot CLI or container calls, most of it loading the corpus (about 2 GB of memory), except verify_genes, record_verdicts and read_passage, which since 0.0.10 read a look-up in RETIGENE_CACHE (2-7 s in a Slurm job on HPC3; the first after a curation from an older release builds it, 16-31 s); no GPU"
-  image: "docker://ghcr.io/lijinbio/mcp-retigene-rag@sha256:f0d8fa552f66c7bf2802bea3da8e8b8743ae540f8fad0a25c748ec86ab86b909"
+  image: "docker://ghcr.io/lijinbio/mcp-retigene-rag@sha256:7a8323227fa61556461c16578ea0d5ace0df0737e126f26b0b5519b718baa36b"
   cpus: "2"
   mem_gb: "8"
   time_limit: "01:00:00"
@@ -45,6 +45,9 @@ https://retigene.erdc.info/, which the server does not ship: put it in the index
   the gene table, exactly and completely, with no model call. Do not search the papers for these.
 - "Which genes in the RetiGene papers are haploinsufficient?" or another list of every gene with a
   dosage property: the curation reads every sentence that states it, not the top-k passages.
+- "Which AD RP genes do the RetiGene papers state a dominant-negative mechanism for?", "Is RHO's mechanism
+  stated as gain of function?": `find_mechanisms` and `get_mechanism_evidence` read the gene-mechanism table,
+  with no model call (step 5).
 - "What do the RetiGene papers say about PRPF31 / Coats disease / AAV dosing?": search by meaning or by
   exact words, then read the passages.
 - Installing, registering or troubleshooting the `retigene-rag` server.
@@ -54,21 +57,22 @@ https://retigene.erdc.info/, which the server does not ship: put it in the index
 - Another corpus, or no server: `read-whole-corpus-with-claude` reads a `chunks.jsonl` directly.
 - Evidence outside these papers (ClinGen, OMIM, PubMed at large): the grades use the corpus text only.
 - A property other than haploinsufficiency for the curation: its rules are written for that one. Use
-  `search_sentences` and `read_passage` for others.
+  `find_mechanisms` for dominant-negative, gain- or loss-of-function genes, and `search_sentences` and
+  `read_passage` for others.
 
 ## 1. Install the server
 
 The install is pinned to release tags of `lijinbio/aiscientist-mcp`: `common-v0.0.2` and
-`retigene-rag-v0.0.10`.
+`retigene-rag-v0.0.11`.
 
 ```bash
 python3.13 -m venv /path/to/envs/retigene-mcp
 source /path/to/envs/retigene-mcp/bin/activate
 pip install mcp==2.3.0 anthropic==1.13.0 numpy
-for t in common-v0.0.2 retigene-rag-v0.0.10; do
+for t in common-v0.0.2 retigene-rag-v0.0.11; do
   pip install --no-deps --force-reinstall "git+https://github.com/lijinbio/aiscientist-mcp@${t}#subdirectory=packages/${t%-v*}"
 done
-aiscientist-mcp --server retigene-rag-mcp tools   # lists the 14 tools below
+aiscientist-mcp --server retigene-rag-mcp tools   # lists the 17 tools below
 ```
 
 `search_passages` also needs the embedding stack, CPU only:
@@ -82,10 +86,10 @@ one container per call, with the index mounted read-only and `AISCI_EXECUTOR=inl
 ```bash
 docker run --rm -e AISCI_EXECUTOR=inline -e AISCI_DATA_DIR=/work/data -e RETIGENE_INDEX=/index \
   -e ANTHROPIC_API_KEY -v /path/to/datasets/retigene/v2026.11:/index:ro -v /path/to/work:/work \
-  ghcr.io/lijinbio/mcp-retigene-rag@sha256:f0d8fa552f66c7bf2802bea3da8e8b8743ae540f8fad0a25c748ec86ab86b909 aiscientist-mcp --server retigene-rag-mcp tools
+  ghcr.io/lijinbio/mcp-retigene-rag@sha256:7a8323227fa61556461c16578ea0d5ace0df0737e126f26b0b5519b718baa36b aiscientist-mcp --server retigene-rag-mcp tools
 ```
 
-With apptainer, pull the same digest (`apptainer pull mcp-retigene-rag_0.0.10.sif docker://...`), pass the
+With apptainer, pull the same digest (`apptainer pull mcp-retigene-rag_0.0.11.sif docker://...`), pass the
 settings as `APPTAINERENV_<name>` and bind the index and the data folder.
 
 ## 2. Configure
@@ -132,6 +136,9 @@ claude mcp get retigene-rag   # project scope: "Pending approval" until you run 
 | `evaluate` | `curation_id`, `reference` | A recall (all, 10 ocular, 5 syndromic), B apart, N listed, against the curator reference of 2026-11-04; `after_verdicts`, the same on the final grades | seconds |
 | `write_report` | `curation_id` | `report.md`: the A genes (those the agent confirmed, and apart those it did not read), the B genes apart, the agent's downgrades with their reasons, the run | seconds |
 | `list_curations` | none | `curations` | seconds |
+| `find_mechanisms` | `mechanisms`, `genes`, `support`, `eye`, `human`, `phenotypes`, `inheritance`, `status`, `group_by`, `limit` | every edge of the gene-mechanism table meeting all conditions (`support` `stated` by default): its support, paper and sentence counts, best sentence with PMID and page, RetiGene status; with RetiGene's filters, `retigene_group` names that group's genes without such an edge | seconds |
+| `get_mechanism_evidence` | `gene`, `mechanism`, `offset`, `limit` | one gene's edges and the sentences behind them, paged: what each counts as (`stated`, `hedged`, `against`, `none`) and its reading | seconds |
+| `build_mechanism_table` | `estimate_only`, `max_cost_usd`, `genes` | builds the table (only when asked; an estimate by default): `build_id`, edges per mechanism and support | 10-20 min; estimate 30 s |
 
 ## 5. Look genes up in the gene table
 
@@ -154,6 +161,22 @@ $S call find_genes '{"functions": ["Cilium"], "group_by": "phenotype"}'  # count
   genes is answered with `ambiguous`, the genes it names.
 - A gene's key papers are where a search of the corpus starts, not a filter: in the tested corpus, 37% of
   the sentences that name a gene are in other genes' papers.
+
+**Mechanisms.** The gene-mechanism table holds one row per gene and mechanism (HI, DN, GOF, LOF), read once
+from every corpus sentence that names one, and the sentences behind it. An edge is `stated` when a sentence that
+names the gene asserts it as the paper's finding in both readings, `hedged` when it is only proposed, `contested`
+with sentences for and against, and `ruled_out` with only sentences against.
+
+```bash
+$S call find_mechanisms '{"mechanisms": ["DN"], "phenotypes": ["RP"], "inheritance": ["AD"]}'  # AD RP genes with a DN statement
+$S call get_mechanism_evidence '{"gene": "CRX"}'                                              # the sentences behind CRX's edges
+```
+
+- Its HI edges cover any disease and any stance; for the graded list of haploinsufficient eye-disease genes,
+  use the curation (step 6).
+- The lookups read the table in the index's `relations/` folder (or `RETIGENE_RELATIONS`). Without one they
+  say so. `build_mechanism_table` builds one, about 2,400 model calls, $1-1.6 with Claude Haiku: call it with
+  `estimate_only` first, and only when the user asks for the build.
 
 ## 6. Ask the haploinsufficiency question
 

@@ -6,7 +6,7 @@ All notable changes to this repository are documented here. The format follows
 
 ## [Unreleased]
 
-## [0.2.19] - 2026-12-08
+## [0.2.19] - 2026-12-09
 
 ### Changed
 

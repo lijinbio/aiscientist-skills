@@ -6,6 +6,16 @@ All notable changes to this repository are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.20] - 2026-12-09
+
+### Changed
+
+- `literature/query-retigene-papers-with-aiscientist-mcp` 0.0.8 pins retigene-rag MCP 0.0.12
+  (`ghcr.io/lijinbio/mcp-retigene-rag@sha256:929fc30828a9…`, lijinbio/aiscientist-mcp#29): `search_passages`
+  ranks by meaning and words (the embedding's cosine, BM25 over the query's words and over `terms`, merged by
+  reciprocal rank), at most 3 passages from one paper. `terms` are words to weigh, no longer a filter. The
+  tools table says so, and the install tags and the container digest move to 0.0.12.
+
 ## [0.2.19] - 2026-12-09
 
 ### Changed

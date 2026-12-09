@@ -5,13 +5,13 @@ license: MIT
 compatibility: Requires the aiscientist-mcp packages (common, retigene-rag) or the pinned server image, a copy of the RetiGene index (about 440 MB) with a RetiGene gene table release for the lookups, an MCP client or the bundled CLI client, and a model set in the server's environment (a Claude key or an OpenAI-compatible endpoint; validated on Claude Haiku 5.5). The skill holds no secret. No GPU. Network for the model calls.
 metadata:
   category: literature
-  version: "0.0.7"
+  version: "0.0.8"
   status: community
   author: "Yijun Sun"
   tags: "literature, rag, mcp, retina, inherited-retinal-disease, haploinsufficiency, gene-curation, claude"
-  tested-with: "aiscientist-mcp common 0.0.2 and retigene-rag 0.0.1 (pip, and the image of containers/retigene-rag; the measurements here refer to 0.0.1 unless marked; 0.0.7 to 0.0.10 were run on the index and gene table below with Claude Haiku 5.5, the curation and agents reading its A genes with verify_genes and record_verdicts; 0.0.11's gene-mechanism tools were run on the package's test index, and on the lab's index the table build was estimated, not yet run), mcp 2.3.0, anthropic 1.13.0, Python 3.13.3, Claude Haiku 5.5 and Claude Sonnet 5.5, Claude Code 2.1.205; the RetiGene index of 2026-10-11 (1,736 papers, 426,706 sentences) and the RetiGene gene table v1.15 (779 records)"
+  tested-with: "aiscientist-mcp common 0.0.2 and retigene-rag 0.0.1 (pip, and the image of containers/retigene-rag; the measurements here refer to 0.0.1 unless marked; 0.0.7 to 0.0.10 were run on the index and gene table below with Claude Haiku 5.5, the curation and agents reading its A genes with verify_genes and record_verdicts; 0.0.11's gene-mechanism tools were run on the package's test index, and on the lab's index the table build was estimated, not yet run; 0.0.12's search_passages ranking was compared with 0.0.11's on the lab's index, RCHENLAB/AiScientist #152 item 7), mcp 2.3.0, anthropic 1.13.0, Python 3.13.3, Claude Haiku 5.5 and Claude Sonnet 5.5, Claude Code 2.1.205; the RetiGene index of 2026-10-11 (1,736 papers, 426,706 sentences) and the RetiGene gene table v1.15 (779 records)"
   compute: "one curation: 2.5-3.5 min, 711-770 model calls, 2.2-2.4 M input and 0.45-0.49 M output tokens, $0.31-0.39 with Claude Haiku reading and reviewing ($0.78 with a Claude Sonnet review); asked again it is reused at once, and with rerun it takes 17 s from the reply cache; a gene table lookup answers in one call (27 questions asked twice with Claude Haiku: 53 of 54 correct, the 44 table questions in about 2 turns each); other calls 2-15 s each as one-shot CLI or container calls, most of it loading the corpus (about 2 GB of memory), except verify_genes, record_verdicts and read_passage, which since 0.0.10 read a look-up in RETIGENE_CACHE (2-7 s in a Slurm job on HPC3; the first after a curation from an older release builds it, 16-31 s); no GPU"
-  image: "docker://ghcr.io/lijinbio/mcp-retigene-rag@sha256:7a8323227fa61556461c16578ea0d5ace0df0737e126f26b0b5519b718baa36b"
+  image: "docker://ghcr.io/lijinbio/mcp-retigene-rag@sha256:929fc30828a92bfe8e69c2e3a9e7299320818333a61e5d7384a363768eeed686"
   cpus: "2"
   mem_gb: "8"
   time_limit: "01:00:00"
@@ -63,13 +63,13 @@ https://retigene.erdc.info/, which the server does not ship: put it in the index
 ## 1. Install the server
 
 The install is pinned to release tags of `lijinbio/aiscientist-mcp`: `common-v0.0.2` and
-`retigene-rag-v0.0.11`.
+`retigene-rag-v0.0.12`.
 
 ```bash
 python3.13 -m venv /path/to/envs/retigene-mcp
 source /path/to/envs/retigene-mcp/bin/activate
 pip install mcp==2.3.0 anthropic==1.13.0 numpy
-for t in common-v0.0.2 retigene-rag-v0.0.11; do
+for t in common-v0.0.2 retigene-rag-v0.0.12; do
   pip install --no-deps --force-reinstall "git+https://github.com/lijinbio/aiscientist-mcp@${t}#subdirectory=packages/${t%-v*}"
 done
 aiscientist-mcp --server retigene-rag-mcp tools   # lists the 17 tools below
@@ -86,10 +86,10 @@ one container per call, with the index mounted read-only and `AISCI_EXECUTOR=inl
 ```bash
 docker run --rm -e AISCI_EXECUTOR=inline -e AISCI_DATA_DIR=/work/data -e RETIGENE_INDEX=/index \
   -e ANTHROPIC_API_KEY -v /path/to/datasets/retigene/v2026.11:/index:ro -v /path/to/work:/work \
-  ghcr.io/lijinbio/mcp-retigene-rag@sha256:7a8323227fa61556461c16578ea0d5ace0df0737e126f26b0b5519b718baa36b aiscientist-mcp --server retigene-rag-mcp tools
+  ghcr.io/lijinbio/mcp-retigene-rag@sha256:929fc30828a92bfe8e69c2e3a9e7299320818333a61e5d7384a363768eeed686 aiscientist-mcp --server retigene-rag-mcp tools
 ```
 
-With apptainer, pull the same digest (`apptainer pull mcp-retigene-rag_0.0.11.sif docker://...`), pass the
+With apptainer, pull the same digest (`apptainer pull mcp-retigene-rag_0.0.12.sif docker://...`), pass the
 settings as `APPTAINERENV_<name>` and bind the index and the data folder.
 
 ## 2. Configure
@@ -125,7 +125,7 @@ claude mcp get retigene-rag   # project scope: "Pending approval" until you run 
 | `get_gene` | `gene`, `inheritance`, `phenotypes` | every record of the symbol: status, inheritance, phenotypes with their inheritance, functions, diseases, expression, key papers and whether each is in the corpus; `found: false` with similar symbols when absent. `gene` may be an HGNC previous symbol or alias (`matched_by` says which); with `inheritance` or `phenotypes`, what you are about to state, `check.differs` lists what the record does not hold | seconds |
 | `find_genes` | `phenotypes`, `inheritance`, `functions`, `status`, `gene_class`, `cell_type`, `cell_group`, `tissue_expression`, `variant_spectrum`, `disease`, `group_by`, `limit` | every gene meeting all conditions: the count, all symbols, the first `limit` rows; with `group_by`, counts per value | seconds |
 | `search_sentences` | `terms`, `gene`, `aliases`, `limit`, `offset` | every sentence holding a term, as `PMID p c: sentence` lines, with the total; with `gene`, only sentences naming it (`aliases=true`: or its HGNC aliases) and `gene_facts`, the table's record of it | 10 s |
-| `search_passages` | `query`, `terms`, `top_k`, `gene` | the passages nearest the query by embedding; with `terms`, only passages holding them; with `gene`, its key papers' passages and those naming it first (`scope` on each) and `gene_facts` | 15 s |
+| `search_passages` | `query`, `terms`, `top_k`, `gene` | the passages that best match the query by meaning and by its words, at most 3 from one paper; `terms` are more words to weigh, not a filter (`terms` in the result gives each one's passage count); with `gene`, its key papers' passages and those naming it first (`scope` on each) and `gene_facts` | 15 s |
 | `read_passage` | `pmid`, `chunk` | the passage with citation, title and DOI | seconds |
 | `submit_curation` | `question`, `terms`, `estimate_only`, `max_cost_usd`, `rerun` | `curation_id`, `state`, the A and B genes, time, calls, tokens, cost | 2.5-3.5 min; estimate 19 s |
 | `curation_status` | `curation_id` | `state`, model calls so far; `OUTDATED` for a curation that retigene-rag 0.0.1 made, which `submit_curation` with the same terms makes again from the reply cache | seconds |

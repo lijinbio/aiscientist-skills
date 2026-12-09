@@ -6,6 +6,17 @@ All notable changes to this repository are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.18] - 2026-12-08
+
+### Changed
+
+- `single-cell/annotate-cells-with-scgpt-mcp` 0.1.2 pins scgpt-annotation MCP 0.0.4
+  (`ghcr.io/lijinbio/mcp-scgpt-annotation@sha256:70832095d65c…`, lijinbio/aiscientist-mcp#28): `scgpt_annotate`
+  draws the predicted labels and the per-cell confidence on a UMAP, and the new `scgpt_compare` (CPU) checks the
+  labels against the query's own clusters or labels and marker genes (contingency table, agreement measures,
+  heatmap, side-by-side UMAP, confidence by group, marker dot plot). The skill describes both outputs and how to
+  read the agreement.
+
 ## [0.2.17] - 2026-12-08
 
 ### Changed

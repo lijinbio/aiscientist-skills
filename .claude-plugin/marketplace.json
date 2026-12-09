@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Tested, reproducible agent skills for scientific data analysis, used by AiScientist.",
-    "version": "0.2.17"
+    "version": "0.2.18"
   },
   "plugins": [
     {

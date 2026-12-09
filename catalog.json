@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "registry": "aiscientist-skills",
-  "registry_version": "0.2.17",
-  "generator": "aiscientist-skills 0.2.17",
+  "registry_version": "0.2.18",
+  "generator": "aiscientist-skills 0.2.18",
   "categories": [
     {
       "name": "crispr-screens",
@@ -304,18 +304,18 @@
       "name": "annotate-cells-with-scgpt-mcp",
       "category": "single-cell",
       "path": "skills/single-cell/annotate-cells-with-scgpt-mcp",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "status": "community",
-      "description": "Transfer cell labels from an approved reference model through an already configured scgpt-annotation MCP service. Use for GPU inference on an AnnData query when the validated harness and model are staged, then check predictions against independent structure and markers; do not substitute it for a marker-only annotation or assume the service is installed.",
+      "description": "Transfer cell labels from an approved reference model through an already configured scgpt-annotation MCP service. Use for GPU inference on an AnnData query when the validated harness and model are staged, draw the labels on a UMAP and check them against the query's own clusters, labels and marker genes with the service's comparison tool; do not substitute it for a marker-only annotation or assume the service is installed.",
       "tags": [
         "mcp",
         "scgpt-annotation"
       ],
       "license": "MIT",
-      "tested_with": "aiscientist-mcp-scgpt-annotation 0.0.3, common 0.0.4, torch 2.3.0, scGPT 0.2.4, scanpy 1.11.5, anndata 0.11.4; real GPU old/new parity on 480 HECA cells",
+      "tested_with": "aiscientist-mcp-scgpt-annotation 0.0.4, common 0.0.4, torch 2.3.0, scGPT 0.2.4, scanpy 1.11.5, anndata 0.11.4, matplotlib 3.10.9, scikit-learn 1.7.2; real GPU annotation, UMAP and comparison on 480 HECA cells",
       "author": "",
       "requirements": {
-        "compute": "NVIDIA V100 or A30, 4 CPUs, 48 GB requested; 480 cells x 36601 genes; final-image V100 inference 42.5 seconds; earlier A30 validation 40.8 seconds",
+        "compute": "NVIDIA V100 or A30, 4 CPUs, 48 GB requested; 480 cells x 36601 genes; 0.0.4 V100 annotation with its UMAP figures 48.9 seconds (1.4 GB peak); scgpt_compare on 4 CPUs 17-28 seconds (1.0 GB peak), no GPU",
         "gpu": true,
         "scheduler": "optional",
         "network": "install",

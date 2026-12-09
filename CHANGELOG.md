@@ -6,6 +6,17 @@ All notable changes to this repository are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.19] - 2026-12-09
+
+### Changed
+
+- `literature/query-retigene-papers-with-aiscientist-mcp` 0.0.7 pins retigene-rag MCP 0.0.11
+  (`ghcr.io/lijinbio/mcp-retigene-rag@sha256:7a8323227fa6…`, lijinbio/aiscientist-mcp#27): a gene-mechanism table
+  of what the RetiGene papers state for each gene (haploinsufficiency, dominant negative, gain or loss of function),
+  each edge with its support and sentences. `find_mechanisms` (with RetiGene's filters) and
+  `get_mechanism_evidence` read it with no model call; `build_mechanism_table` builds it, an estimate by default
+  and cost-capped. The skill says when to use the table and that its HI edges are not the curation's graded list.
+
 ## [0.2.18] - 2026-12-08
 
 ### Changed

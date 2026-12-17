@@ -6,6 +6,17 @@ All notable changes to this repository are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.21] - 2026-12-16
+
+### Changed
+
+- `single-cell/explore-atlas-expression-with-aiscientist-mcp` 0.0.4 documents atlas-expression-exploration
+  0.1.0 (`ghcr.io/lijinbio/mcp-atlas-expression-exploration@sha256:8099c255aec1…`,
+  lijinbio/aiscientist-mcp#31). Submit fresh, full-cell marker panels with `figures_only=true` and collect the PNGs from
+  `query_status`. Full queries support donor tables, reports and single-marker paired UMAP exports.
+  The skill explains CELLxGENE raw-count and feature selection, automatic eye-atlas annotation
+  mapping, and how to interpret class and expression maps. It records 47-marker performance benchmarks and source-linked literature panels for 28 eye datasets.
+
 ## [0.2.20] - 2026-12-09
 
 ### Changed
